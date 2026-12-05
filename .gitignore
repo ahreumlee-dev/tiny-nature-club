@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.DS_Store
+*.local
+.env
+.env.*
+
+# Original working screenshots stay local; copies of the app screens live in design/reference/
+/Screenshot *.png
+/add_friend_default_dark.png
+*.tsbuildinfo
+
+# Working copies of the briefs; the current one is design/brief.md
+/tiny-nature-club-*.md

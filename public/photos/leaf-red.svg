@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 750" width="600" height="750"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f5a35"/><stop offset="1" stop-color="#203424"/></linearGradient><filter id="bk" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"/></filter></defs><rect width="600" height="750" fill="url(#g)"/>
+     <g filter="url(#bk)">
+       <circle cx="90" cy="120" r="70" fill="#9bbf7a" opacity="0.6"/><circle cx="470" cy="90" r="90" fill="#d6e2c2" opacity="0.5"/>
+       <circle cx="520" cy="420" r="80" fill="#6f8f55" opacity="0.6"/><circle cx="60" cy="560" r="100" fill="#556f43" opacity="0.7"/>
+       <rect x="0" y="600" width="600" height="150" fill="#7e9a5e" opacity="0.6"/>
+     </g>
+     <g transform="translate(300 330)">
+       <path d="M0 -190 L28 -110 L80 -140 L66 -70 L150 -84 L104 -20 L170 10 L92 30 L110 90 L30 60 L8 120 L0 118 L-8 120 L-30 60 L-110 90 L-92 30 L-170 10 L-104 -20 L-150 -84 L-66 -70 L-80 -140 L-28 -110 Z" fill="#e0402c"/>
+       <path d="M0 -170 L0 118 M0 0 L120 -60 M0 0 L-120 -60 M0 40 L80 70 M0 40 L-80 70" stroke="#b72e1e" stroke-width="3" fill="none"/>
+       <line x1="0" y1="118" x2="-6" y2="300" stroke="#a8402a" stroke-width="5"/>
+     </g></svg>
