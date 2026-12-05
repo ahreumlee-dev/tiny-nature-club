@@ -5,7 +5,31 @@ import type { CategoryId } from './types'
 const BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ?? ''
 const AUTH_KEY = 'tiny-nature-club/auth'
 
-export const apiUrl = (path: string) => (path.startsWith('http') || path.startsWith('data:') ? path : `${BASE}${path}`)
+
+export const apiUrl = (path: string): string => {
+  if (!path) return ''
+
+  // Absolute URLs, camera images and browser-generated URLs
+  if (
+    path.startsWith('http://') ||
+    path.startsWith('https://') ||
+    path.startsWith('data:') ||
+    path.startsWith('blob:')
+  ) {
+    return path
+  }
+
+  // Normalise relative paths
+  const normalized = '/' + path.replace(/^(\.\/|\/)+/, '')
+
+  // Frontend static assets from public/
+  if (path.startsWith('./') || normalized.startsWith('/photos/')) {
+    return normalized
+  }
+
+  // Backend API and uploaded files
+  return `${BASE}${normalized}`
+}
 
 export interface Account {
   token: string
