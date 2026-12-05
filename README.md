@@ -37,7 +37,7 @@ Requires [uv](https://docs.astral.sh/uv/).
 
 ```bash
 cd backend
-cp .env.example .env          # add GOOGLE_MAPS_API_KEY here for real places and maps
+cp -n .env.example .env       # -n: never overwrites an existing .env. Add GOOGLE_MAPS_API_KEY here for real places and maps
 uv sync --extra ml            # --extra ml installs PyTorch and MobileCLIP2 for the photo check
 uv run uvicorn app.main:app --reload --port 8000
 ```
