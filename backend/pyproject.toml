@@ -2,7 +2,8 @@
 name = "tiny-nature-club-backend"
 version = "0.1.0"
 description = "API for Tiny Nature Club: accounts, progress sync, places/maps proxy and photo checks."
-requires-python = ">=3.11"
+requires-python = ">=3.11,<3.13"
+
 dependencies = [
   "fastapi>=0.115",
   "uvicorn[standard]>=0.30",
@@ -13,9 +14,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Photo check with MobileCLIP2. Large (PyTorch); the API runs without it in demo mode.
 ml = [
-  "torch>=2.3",
+  "torch==2.6.0",
+  "torchvision==0.21.0",
   "open_clip_torch>=3.0",
   "timm>=1.0.17",
 ]
@@ -29,10 +30,10 @@ pythonpath = ["."]
 
 [tool.uv.sources]
 torch = [
-    { index = "pytorch-cpu", marker = "sys_platform == 'linux'" }
+  { index = "pytorch-cpu", marker = "sys_platform == 'linux'" }
 ]
 torchvision = [
-    { index = "pytorch-cpu", marker = "sys_platform == 'linux'" }
+  { index = "pytorch-cpu", marker = "sys_platform == 'linux'" }
 ]
 
 [[tool.uv.index]]
