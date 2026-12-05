@@ -65,31 +65,83 @@ class _Clip:
         self.model = self.preprocess = self.tokenizer = None
         self._text_cache: dict[str, object] = {}
 
+
     def load(self) -> None:
         if self.state == "off":
+            log.info("STEP 0: Model disabled")
             return
+
         with self._lock:
             if self.model is not None:
                 return
+
             try:
-                import open_clip
+                log.info("STEP 1: Importing PyTorch")
                 import torch
 
-                torch.set_num_threads(max(1, min(4, torch.get_num_threads())))
-                model, _, preprocess = open_clip.create_model_and_transforms(settings.CLIP_MODEL, pretrained=settings.CLIP_PRETRAINED)
-                try:  # MobileCLIP image towers are faster after reparameterisation
+                log.info("STEP 2: PyTorch imported successfully")
+                log.info("PyTorch version: %s", torch.__version__)
+
+                log.info("STEP 3: Importing OpenCLIP")
+                import open_clip
+
+                log.info("STEP 4: OpenCLIP imported successfully")
+
+                torch.set_num_threads(1)
+
+                log.info(
+                    "STEP 5: Loading model %s (%s)",
+                    settings.CLIP_MODEL,
+                    settings.CLIP_PRETRAINED,
+                )
+
+                model, _, preprocess = open_clip.create_model_and_transforms(
+                    settings.CLIP_MODEL,
+                    pretrained=settings.CLIP_PRETRAINED,
+                    device="cpu",
+                )
+
+                log.info("STEP 6: Model weights loaded successfully")
+
+                try:
+                    log.info("STEP 7: Reparameterising model")
+
                     from timm.utils import reparameterize_model
 
                     model = reparameterize_model(model.eval())
-                except Exception:  # noqa: BLE001
-                    pass
-                self.model, self.preprocess = model.eval(), preprocess
-                self.tokenizer = open_clip.get_tokenizer(settings.CLIP_MODEL)
+
+                    log.info("STEP 8: Reparameterisation completed")
+
+                except Exception as e:
+                    log.warning("Reparameterisation skipped: %s", e)
+
+                log.info("STEP 9: Loading tokenizer")
+
+                tokenizer = open_clip.get_tokenizer(
+                    settings.CLIP_MODEL
+                )
+
+                self.model = model.eval()
+                self.preprocess = preprocess
+                self.tokenizer = tokenizer
+
                 self.state = "ready"
-                log.info("Loaded %s (%s)", settings.CLIP_MODEL, settings.CLIP_PRETRAINED)
-            except Exception as e:  # noqa: BLE001
-                self.state, self.error = "unavailable", str(e)
-                log.warning("Photo check model unavailable, using demo answers: %s", e)
+                self.error = None
+
+                log.info(
+                    "STEP 10: Loaded %s (%s)",
+                    settings.CLIP_MODEL,
+                    settings.CLIP_PRETRAINED,
+                )
+
+            except Exception as e:
+                self.state = "unavailable"
+                self.error = str(e)
+
+                log.exception(
+                    "Photo check model loading failed: %s", e
+                )
+
 
     def load_in_background(self) -> None:
         if self.state == "loading":
