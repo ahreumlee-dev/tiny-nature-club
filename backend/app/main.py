@@ -1,4 +1,4 @@
-"""Tiny Nature Club API. Run: uv run uvicorn app.main:app --reload"""
+"""Tiny Nature Club API. Run: uv run uvicorn app.main:app --reload --port 8010 (the app expects 8010)"""
 import logging
 from contextlib import asynccontextmanager
 
