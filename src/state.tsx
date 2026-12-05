@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ITEMS, JOURNAL_PROMPTS, MILESTONES, PROMPTS, CATEGORIES, dayKey, seedState } from './data'
-import type { AnimalKind, CategoryId, Post, Quest, Reward, Slot, State } from './types'
+import type { AnimalKind, CategoryId, LatLng, Post, Quest, Reward, Slot, State } from './types'
+import * as api from './api'
+import type { PlannedSpot } from './geo'
 
 const KEY = 'tiny-nature-club/v1'
 const DAY = 86_400_000
@@ -40,6 +42,7 @@ function demoStart(): State {
       startedAt,
       expiresAt: startedAt + QUEST_MS,
       status: 'active',
+      targets: ['a photo of the sky', 'a photo of clouds'],
     }
   }
   return s
@@ -113,6 +116,59 @@ function useStore() {
     toastTimer.current = window.setTimeout(() => setToastMsg(null), 2600)
   }, [])
 
+  // What the backend offers right now (null = not reachable, so everything stays local/demo).
+  const [server, setServer] = useState<api.ServerConfig | null>(null)
+  useEffect(() => {
+    let stop = false
+    const poll = () =>
+      api
+        .getConfig()
+        .then((c) => {
+          if (stop) return
+          setServer(c)
+          if (c.classifier === 'loading') window.setTimeout(poll, 4000) // model warming up
+        })
+        .catch(() => !stop && setServer(null))
+    poll()
+    return () => {
+      stop = true
+    }
+  }, [])
+
+  // Account and cloud save. Progress syncs a moment after each change while signed in.
+  const [account, setAccountState] = useState<api.Account | null>(api.loadAccount)
+  const [syncedAt, setSyncedAt] = useState<number | null>(null)
+  const setAccount = useCallback((a: api.Account | null) => {
+    api.saveAccount(a)
+    setAccountState(a)
+  }, [])
+  const stateRef = useRef(state)
+  stateRef.current = state
+  useEffect(() => {
+    if (!account) return
+    const t = window.setTimeout(async () => {
+      try {
+        // Upload any photos still embedded in the state, so the saved copy stays small.
+        const embedded = stateRef.current.posts.filter((p) => p.userId === 'me' && p.photo.startsWith('data:'))
+        if (embedded.length) {
+          const urls: Record<string, string> = {}
+          for (const p of embedded) urls[p.id] = await api.uploadPhoto(account.token, p.photo)
+          setState((s) => ({ ...s, posts: s.posts.map((p) => (urls[p.id] ? { ...p, photo: urls[p.id] } : p)) }))
+          return // the state change schedules the next sync
+        }
+        await api.putProgress(account.token, stateRef.current)
+        setSyncedAt(Date.now())
+      } catch (e) {
+        if (e instanceof api.ApiError && e.status === 401) {
+          setAccount(null)
+          toast('Signed out. Please log in again to keep saving.')
+        }
+        /* offline: try again on the next change */
+      }
+    }, 1200)
+    return () => window.clearTimeout(t)
+  }, [state, account, setAccount, toast])
+
   // Persist locally. Camera photos are stored as compressed data URLs, so storage can fill up.
   useEffect(() => {
     try {
@@ -149,6 +205,7 @@ function useStore() {
             id: uid(),
             category,
             prompt: prompt.text,
+            targets: prompt.see,
             needsTree: prompt.needsTree,
             journalPrompt: pick(JOURNAL_PROMPTS),
             startedAt: now,
@@ -156,6 +213,28 @@ function useStore() {
             status: 'active',
           }
           return { ...s, quest }
+        })
+      },
+      /** Location quest: a real (or demo) spot within the user's walking range. */
+      startLocationQuest(spot: PlannedSpot, origin: LatLng) {
+        setState((s) => {
+          if (s.quest?.status === 'active') return s
+          const now = Date.now()
+          return {
+            ...s,
+            quest: {
+              id: uid(),
+              category: 'location',
+              prompt: spot.prompt,
+              targets: spot.targets,
+              journalPrompt: pick(JOURNAL_PROMPTS),
+              startedAt: now,
+              expiresAt: now + QUEST_MS,
+              status: 'active',
+              origin,
+              destination: spot.destination,
+            },
+          }
         })
       },
       clearQuest() {
@@ -184,6 +263,7 @@ function useStore() {
             minutes: input.minutes,
             place: input.place?.trim() || undefined,
             treeId,
+            destination: s.quest.destination?.name,
             createdAt: now,
             likes: [],
             comments: [],
@@ -255,11 +335,33 @@ function useStore() {
       reset() {
         setState(seedState())
       },
+      async signUp(username: string, password: string, displayName?: string) {
+        const a = await api.signup(username, password, displayName)
+        setAccount(a) // the sync effect then saves this device's progress to the new account
+        toast(`Account created. Progress saves to @${a.username}.`)
+      },
+      /** Returns true if the account already had saved progress (now loaded). */
+      async logIn(username: string, password: string) {
+        const a = await api.login(username, password)
+        const saved = await api.getProgress(a.token)
+        if (saved.data && (saved.data as State).version === 1) setState(saved.data as State)
+        setAccount(a)
+        toast(`Signed in as @${a.username}`)
+        return !!saved.data
+      },
+      logOut() {
+        setAccountState((a) => {
+          if (a) api.logout(a.token)
+          api.saveAccount(null)
+          return null
+        })
+        setSyncedAt(null)
+      },
     }),
-    [toast],
+    [toast, setAccount],
   )
 
-  return { state, actions, toastMsg }
+  return { state, actions, toastMsg, server, account, syncedAt }
 }
 
 type Store = ReturnType<typeof useStore>

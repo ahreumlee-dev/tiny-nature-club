@@ -5,6 +5,7 @@ import { categoryName, seasonOf } from '../data'
 import { go } from '../router'
 import { PixelTree } from '../sprites'
 import { myPosts, useApp, weekStats } from '../state'
+import { apiUrl } from '../api'
 import type { Season } from '../types'
 
 type Tab = 'notebook' | 'trees' | 'gratitude'
@@ -79,7 +80,7 @@ export function Journal() {
                   </div>
                   <div className="thumb-row">
                     {photos.slice(0, 4).map((p) => (
-                      <img key={p.id} src={p.photo} alt="" />
+                      <img key={p.id} src={apiUrl(p.photo)} alt="" />
                     ))}
                   </div>
                 </Panel>

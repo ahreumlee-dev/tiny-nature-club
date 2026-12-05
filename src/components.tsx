@@ -3,6 +3,7 @@ import { ChevronLeft, CloudSun, Footprints, MapPin, PawPrint, TreePine, Users, X
 import type { CategoryId, Friend, Season } from './types'
 import { Animal, IsoTile, PixelTree } from './sprites'
 import { back } from './router'
+import { apiUrl } from './api'
 import type { AnimalKind } from './types'
 
 export function ScreenHeader({ title, onBack, onClose, right }: { title: string; onBack?: boolean | (() => void); onClose?: () => void; right?: ReactNode }) {
@@ -81,7 +82,7 @@ export function PhotoFrame({ src, label, children, onClick, ratio = '4 / 5' }: {
   return (
     <div className={`photo-frame ${onClick ? 'clickable' : ''}`} onClick={onClick} style={{ aspectRatio: ratio }}>
       <div className="photo-inner">
-        {src ? <img src={src} alt="" /> : children}
+        {src ? <img src={apiUrl(src)} alt="" /> : children}
         {label && (
           <div className="photo-label">
             <Tag tone="yellow">{label}</Tag>

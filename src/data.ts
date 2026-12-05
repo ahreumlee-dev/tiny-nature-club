@@ -15,37 +15,37 @@ export const categoryName = (id: CategoryId) => CATEGORIES.find((c) => c.id === 
 
 export const PROMPTS: Record<CategoryId, Prompt[]> = {
   nature: [
-    { text: 'Find a tree with an interesting shape.' },
-    { text: 'Photograph the same tree you recorded earlier.', needsTree: true },
-    { text: 'Find a leaf with an interesting colour.' },
-    { text: 'Get close to some bark and capture its texture.' },
-    { text: 'Find something green growing where you didn’t expect it.' },
+    { text: 'Find a tree with an interesting shape.', see: ["a photo of a tree", "a photo of a tree with an unusual shape"] },
+    { text: 'Photograph the same tree you recorded earlier.', see: ["a photo of a tree", "a photo of a big tree"], needsTree: true },
+    { text: 'Find a leaf with an interesting colour.', see: ["a photo of a leaf", "a close-up photo of a colourful leaf"] },
+    { text: 'Get close to some bark and capture its texture.', see: ["a close-up photo of tree bark", "a photo of wood texture"] },
+    { text: 'Find something green growing where you didn’t expect it.', see: ["a photo of a plant growing", "a photo of moss or weeds in a crack"] },
   ],
   sky: [
-    { text: 'Capture today’s sky.' },
-    { text: 'Capture the sky at sunset.' },
-    { text: 'Find a cloud with a shape worth sharing.' },
-    { text: 'Photograph rain or puddles from somewhere sheltered.' },
+    { text: 'Capture today’s sky.', see: ["a photo of the sky", "a photo of clouds"] },
+    { text: 'Capture the sky at sunset.', see: ["a photo of a sunset", "a photo of the sky at sunset"] },
+    { text: 'Find a cloud with a shape worth sharing.', see: ["a photo of clouds in the sky", "a photo of a cloud"] },
+    { text: 'Photograph rain or puddles from somewhere sheltered.', see: ["a photo of rain", "a photo of puddles", "a photo of a rainy street"] },
   ],
   pets: [
-    { text: 'Take a photo of your pet outdoors.' },
-    { text: 'Capture your pet enjoying a walk.' },
-    { text: 'Find your pet’s favourite outdoor spot.' },
+    { text: 'Take a photo of your pet outdoors.', see: ["a photo of a pet outdoors", "a photo of a dog outside", "a photo of a cat outside"] },
+    { text: 'Capture your pet enjoying a walk.', see: ["a photo of a dog on a walk", "a photo of a pet on a lead outdoors"] },
+    { text: 'Find your pet’s favourite outdoor spot.', see: ["a photo of a pet outdoors", "a photo of a dog in a park"] },
   ],
   friends: [
-    { text: 'Capture a shared outdoor moment, with everyone’s consent.' },
-    { text: 'Take a walk with someone and photograph where you ended up.' },
-    { text: 'Find a bench and share it with someone for ten minutes.' },
+    { text: 'Capture a shared outdoor moment, with everyone’s consent.', see: ["a photo of friends together outdoors", "a photo of people outside"] },
+    { text: 'Take a walk with someone and photograph where you ended up.', see: ["a photo of a view on a walk", "a photo of people outdoors"] },
+    { text: 'Find a bench and share it with someone for ten minutes.', see: ["a photo of a park bench", "a photo of people sitting on a bench"] },
   ],
   movement: [
-    { text: 'Take a photo of somewhere your walk took you today.' },
-    { text: 'Photograph the view at the halfway point of a walk or run.' },
-    { text: 'Find a set of outdoor steps and capture them.' },
+    { text: 'Take a photo of somewhere your walk took you today.', see: ["a photo taken on a walk", "a photo of a path or street"] },
+    { text: 'Photograph the view at the halfway point of a walk or run.', see: ["a photo of a view outdoors", "a photo of a path or trail"] },
+    { text: 'Find a set of outdoor steps and capture them.', see: ["a photo of outdoor steps", "a photo of stairs outside"] },
   ],
   location: [
-    { text: 'Visit a public place nearby and photograph a small detail.' },
-    { text: 'Find the oldest-looking thing in a nearby park.' },
-    { text: 'Visit somewhere with water and capture a reflection.' },
+    { text: 'Visit a public place nearby and photograph a small detail.', see: ["a photo of an outdoor public place", "a close-up photo of a detail outdoors"] },
+    { text: 'Find the oldest-looking thing in a nearby park.', see: ["a photo of an old object in a park", "a photo of a park"] },
+    { text: 'Visit somewhere with water and capture a reflection.', see: ["a photo of a reflection in water", "a photo of a river or pond"] },
   ],
 }
 
@@ -60,12 +60,23 @@ export const JOURNAL_PROMPTS = [
 
 export const DEMO_PHOTO: Record<CategoryId, string> = {
   nature: photo('oak-summer'),
-  sky: photo('cloudy-park'),
+  sky: photo('sky-calm'),
   pets: photo('meadow-path'),
   friends: photo('sunset-trees'),
   movement: photo('canal-path'),
   location: photo('meadow-path'),
 }
+
+// Used when location is off or the backend isn't running (Westminster, London).
+export const DEMO_ORIGIN = { lat: 51.5007, lng: -0.1246 }
+
+export const DISTANCES = [
+  { m: 500, label: '500 m' },
+  { m: 1000, label: '1 km' },
+  { m: 2000, label: '2 km' },
+  { m: 3000, label: '3 km' },
+]
+export const WALK_TIMES = [10, 20, 30, 45]
 
 export const DEMO_PLACES = [
   { name: 'Botanic Gardens', distance: '1.2 km' },

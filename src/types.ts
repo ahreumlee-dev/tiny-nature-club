@@ -5,8 +5,25 @@ export type Slot = 'hat' | 'scarf' | 'bag'
 
 export interface Prompt {
   text: string
+  /** What a matching photo looks like, for the photo check (CLIP text prompts). */
+  see: string[]
   /** Only offered once the user has at least one tree-memory label. */
   needsTree?: boolean
+}
+
+export interface LatLng {
+  lat: number
+  lng: number
+}
+
+/** Where a location quest sends you. */
+export interface Destination extends LatLng {
+  name: string
+  type: string
+  distanceM: number
+  walkMin: number
+  directionsUrl: string
+  demo: boolean
 }
 
 export interface Quest {
@@ -18,6 +35,9 @@ export interface Quest {
   expiresAt: number
   status: 'active' | 'completed' | 'closed'
   needsTree?: boolean
+  targets?: string[]
+  origin?: LatLng
+  destination?: Destination
 }
 
 export interface Comment {
@@ -39,6 +59,7 @@ export interface Post {
   minutes?: number
   place?: string
   treeId?: string
+  destination?: string
   createdAt: number
   likes: string[]
   comments: Comment[]

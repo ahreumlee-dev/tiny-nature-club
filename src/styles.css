@@ -1078,3 +1078,124 @@ h2 {
   border: 2px solid var(--panel);
   animation: rise 0.2s steps(3) both;
 }
+
+/* ---------- Pixel map (location quests) ---------- */
+.pixel-map {
+  position: relative;
+  width: 100%;
+  border: var(--border);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  background: var(--cream);
+}
+.pixel-map-img,
+.pixel-map-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated; /* keep the tiny map's pixels square when enlarged */
+  image-rendering: crisp-edges;
+}
+.map-you,
+.map-animal {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+.map-animal {
+  transform: translate(-50%, -88%);
+  filter: drop-shadow(2px 2px 0 rgba(43, 38, 32, 0.35));
+}
+.map-you-dot {
+  width: 12px;
+  height: 12px;
+  background: #3d7ea6;
+  border: 3px solid var(--panel);
+  outline: 2px solid var(--ink);
+}
+.map-you-label {
+  font-family: var(--font-display);
+  font-size: 6px;
+  background: var(--ink);
+  color: var(--panel);
+  padding: 2px 3px;
+  margin-top: 3px;
+}
+.map-tag {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+}
+.spot-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+a.btn {
+  text-decoration: none;
+  color: var(--ink);
+}
+.field-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---------- Photo check ---------- */
+.check-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.verdict {
+  font-family: var(--font-display);
+  font-size: 7px;
+  padding: 4px 6px;
+  border: 2px solid var(--ink);
+  text-transform: uppercase;
+}
+.verdict-likely {
+  background: var(--grass);
+  color: var(--panel);
+}
+.verdict-possible {
+  background: var(--yellow);
+}
+.verdict-unlikely {
+  background: var(--panel);
+}
+.meter {
+  height: 10px;
+  border: 2px solid var(--ink);
+  background: var(--panel);
+}
+.meter span {
+  display: block;
+  height: 100%;
+  background: var(--rust);
+}
+.loading-dots::after {
+  content: '…';
+  animation: dots 1s steps(4) infinite;
+  display: inline-block;
+  width: 1.2em;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+@keyframes dots {
+  from {
+    width: 0;
+  }
+}
+
+/* ---------- Account ---------- */
+.account-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

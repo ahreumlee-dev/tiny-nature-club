@@ -4,6 +4,7 @@ import { Btn, CategoryIcon, Chips, Panel, PhotoFrame, ScreenHeader, SectionLabel
 import { DEMO_PHOTO } from '../data'
 import { go } from '../router'
 import { useApp } from '../state'
+import { classify, type ClassifyOut } from '../api'
 
 /** In-app camera only: there is deliberately no upload from the photo library. */
 function CameraModal({ onClose, onCapture }: { onClose: () => void; onCapture: (dataUrl: string) => void }) {
@@ -69,8 +70,22 @@ export function Reflect() {
   const [journal, setJournal] = useState('')
   const [shareJournal, setShareJournal] = useState(true)
   const [minutes, setMinutes] = useState<number | undefined>(15)
-  const [locMode, setLocMode] = useState<'none' | 'place'>('none')
-  const [place, setPlace] = useState('')
+  const [locMode, setLocMode] = useState<'none' | 'place'>(quest?.destination ? 'place' : 'none')
+  const [place, setPlace] = useState(quest?.destination?.name.replace(/ \(demo\)$/, '') ?? '')
+  const [check, setCheck] = useState<ClassifyOut | 'loading' | null>(null)
+
+  // Photo check: ask the backend's MobileCLIP model; fall back to a labelled demo answer.
+  useEffect(() => {
+    if (!photo || !quest) return setCheck(null)
+    let live = true
+    setCheck('loading')
+    classify(photo, quest.prompt, quest.category, quest.targets ?? [])
+      .then((r) => live && setCheck(r))
+      .catch(() => live && setCheck({ mode: 'demo', verdict: 'likely', score: 1, outdoors: null, message: 'Looks like it broadly matches the prompt.', model: null }))
+    return () => {
+      live = false
+    }
+  }, [photo, quest])
   const [tree, setTree] = useState<string>('none')
   const [newTree, setNewTree] = useState('')
 
@@ -139,10 +154,24 @@ export function Reflect() {
           </Btn>
         </div>
 
-        {photo && (
-          <Panel tone="grey" className="stack-s">
-            <Tag>Demo AI suggestion</Tag>
-            <p className="small">Looks like it broadly matches the prompt.</p>
+        {photo && check && (
+          <Panel tone={check !== 'loading' && check.mode === 'model' && check.verdict === 'unlikely' ? 'yellow' : 'grey'} className="stack-s">
+            {check === 'loading' ? (
+              <p className="small loading-dots">Checking your photo</p>
+            ) : (
+              <>
+                <div className="check-head">
+                  <Tag>{check.mode === 'model' ? 'AI photo check' : 'Demo AI suggestion'}</Tag>
+                  {check.mode === 'model' && <span className={`verdict verdict-${check.verdict}`}>{check.verdict === 'likely' ? 'Match' : check.verdict === 'possible' ? 'Maybe' : 'Not sure'}</span>}
+                </div>
+                <p className="small">{check.message}</p>
+                {check.mode === 'model' && (
+                  <div className="meter" aria-label={`Match ${Math.round(check.score * 100)}%`}>
+                    <span style={{ width: `${Math.max(4, Math.round(check.score * 100))}%` }} />
+                  </div>
+                )}
+              </>
+            )}
             {suggestedTree && (
               <p className="small">
                 This might be <b>{suggestedTree.name}</b>.{' '}
@@ -151,7 +180,7 @@ export function Reflect() {
                 </button>
               </p>
             )}
-            <p className="tiny muted">Suggestions only. No face recognition.</p>
+            <p className="tiny muted">{check !== 'loading' && check.model ? `Checked on our server by ${check.model}. ` : ''}A suggestion only. No face recognition.</p>
           </Panel>
         )}
 

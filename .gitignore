@@ -12,3 +12,4 @@ dist/
 
 # Working copies of the briefs; the current one is design/brief.md
 /tiny-nature-club-*.md
+!.env.example

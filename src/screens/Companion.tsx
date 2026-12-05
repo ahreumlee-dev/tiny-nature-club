@@ -4,6 +4,7 @@ import { Btn, Panel, Scene, ScreenHeader, SectionLabel, StatTile, Tabs, Tag, lon
 import { ANIMALS, ITEMS, MILESTONES, SLOT_NAME } from '../data'
 import { ItemIcon } from '../sprites'
 import { milestoneProgress, outfitOf, useApp } from '../state'
+import { AccountCard } from '../Account'
 
 type Tab = 'closet' | 'shop' | 'milestones'
 
@@ -154,6 +155,9 @@ export function Companion() {
               <p className="tiny muted">No leaderboards. Milestones are just for you.</p>
             </>
           )}
+
+          <SectionLabel>Account</SectionLabel>
+          <AccountCard />
 
           <button
             className="link tiny reset"

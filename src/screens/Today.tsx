@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Camera, Check, Coins, Flame, Footprints, MapPin, Shuffle } from 'lucide-react'
+import { Camera, Check, Coins, Flame, Footprints, MapPin, Navigation, Shuffle } from 'lucide-react'
 import { Btn, CategoryIcon, Panel, PhotoFrame, Scene, ScreenHeader, SectionLabel, Sheet, StatTile, Tag } from '../components'
 import { CATEGORIES, DEMO_PLACES, categoryName, seasonOf, todaysWeather } from '../data'
 import { go } from '../router'
 import { outfitOf, useApp, weekStats } from '../state'
+import { LocationPlanner, fmtDistance } from '../LocationPlanner'
+import { PixelMap } from '../PixelMap'
+import type { CategoryId } from '../types'
 
 function useNow(ms = 30_000) {
   const [now, setNow] = useState(Date.now())
@@ -15,9 +18,17 @@ function useNow(ms = 30_000) {
 }
 
 export function Today() {
-  const { state, actions } = useApp()
+  const { state, actions, server } = useApp()
   const now = useNow()
   const [nearby, setNearby] = useState(false)
+  const [planning, setPlanning] = useState(false)
+  // Location quests need a range and a spot first, so they open the planner.
+  const choose = (c: CategoryId | 'surprise') => {
+    const pool = CATEGORIES.map((x) => x.id).filter((id) => id !== 'pets' || state.hasPet)
+    const cat = c === 'surprise' ? pool[Math.floor(Math.random() * pool.length)] : c
+    if (cat === 'location') setPlanning(true)
+    else actions.startQuest(cat)
+  }
   const weather = todaysWeather()
   const stats = weekStats(state)
   const quest = state.quest
@@ -58,14 +69,14 @@ export function Today() {
               <p className="body strong">Pick a category. You’ll get one prompt, locked for 24 hours.</p>
               <div className="category-grid">
                 {CATEGORIES.filter((c) => c.id !== 'pets' || state.hasPet).map((c) => (
-                  <button key={c.id} className="panel category-btn" onClick={() => actions.startQuest(c.id)}>
+                  <button key={c.id} className="panel category-btn" onClick={() => choose(c.id)}>
                     <CategoryIcon id={c.id} size={18} />
                     <span className="cat-name">{c.name}</span>
                     <span className="cat-blurb">{c.blurb}</span>
                   </button>
                 ))}
               </div>
-              <Btn variant="primary" icon={<Shuffle size={14} />} onClick={() => actions.startQuest('surprise')}>
+              <Btn variant="primary" icon={<Shuffle size={14} />} onClick={() => choose('surprise')}>
                 Surprise me
               </Btn>
             </Panel>
@@ -94,6 +105,20 @@ export function Today() {
                 <Tag tone="yellow">Locked</Tag>
               </div>
               <h2 className="quest-title">{quest.prompt}</h2>
+              {quest.destination && quest.origin && (
+                <>
+                  <PixelMap
+                    origin={quest.origin}
+                    destination={quest.destination}
+                    kind={state.companion.kind}
+                    outfit={outfitOf(state)}
+                    live={server?.maps === 'google' && !quest.destination.demo}
+                  />
+                  <p className="small muted">
+                    {state.companion.name} is waiting at <b>{quest.destination.name}</b> · about {quest.destination.walkMin} min walk ({fmtDistance(quest.destination.distanceM)})
+                  </p>
+                </>
+              )}
               <hr className="rule" />
               <div className="mini-label">Journal</div>
               <p className="body">{quest.journalPrompt}</p>
@@ -103,9 +128,16 @@ export function Today() {
                 </span>
                 <span className="muted small">left of 24h</span>
               </div>
-              <Btn icon={<MapPin size={14} />} onClick={() => setNearby(true)}>
-                Find a nearby spot
-              </Btn>
+              {quest.destination ? (
+                <a className="btn btn-secondary btn-full" href={quest.destination.directionsUrl} target="_blank" rel="noreferrer">
+                  <Navigation size={14} />
+                  <span>Walking directions</span>
+                </a>
+              ) : (
+                <Btn icon={<MapPin size={14} />} onClick={() => setNearby(true)}>
+                  Find a nearby spot
+                </Btn>
+              )}
             </Panel>
           )}
 
@@ -131,6 +163,8 @@ export function Today() {
           </Btn>
         </div>
       )}
+
+      {planning && <LocationPlanner onClose={() => setPlanning(false)} />}
 
       {nearby && (
         <Sheet title="Nearby spots" onClose={() => setNearby(false)}>
