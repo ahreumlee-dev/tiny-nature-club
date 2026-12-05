@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react'
 // base './' so the built site also works from a sub-path (e.g. GitHub Pages).
 // In dev, /api is forwarded to the FastAPI backend (backend/), so no CORS setup is needed.
 export default defineConfig({
-  base: './',
+  base: '/',
   plugins: [react()],
   server: {
     host: true,
